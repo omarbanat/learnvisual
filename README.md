@@ -2,11 +2,15 @@
 
 <img src="icons/icon128.png" width="64" align="right" alt="">
 
-A Chrome extension that turns long online lessons into short interactive cards with visuals, mini-labs and quizzes.
+**Learn by seeing, not just reading.**
 
-It currently supports PortSwigger's Web Security Academy (topic pages and learning paths). Other platforms can be added as new modules (see below).
+LearnVisual is a Chrome extension that turns long, text-heavy online lessons into short interactive cards: animations, diagrams, hands-on mini-labs, quizzes and recaps, built right on top of the page you're studying.
 
-> Unofficial. Not affiliated with or endorsed by PortSwigger.
+The goal is to work across learning platforms. Each platform is a small module that knows how to read its pages, and each topic can add its own visuals and exercises.
+
+**Supported today:** PortSwigger Web Security Academy (topic pages and learning paths), with deep interactive content for path traversal. More platforms and topics are planned.
+
+> Unofficial. Not affiliated with or endorsed by any of the platforms it supports.
 
 ## Install
 

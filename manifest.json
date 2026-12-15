@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LearnVisual",
   "version": "0.3.0",
-  "description": "Turns long security lessons into short interactive cards with visuals, mini-labs and quizzes. Unofficial; works on PortSwigger Web Security Academy.",
+  "description": "Learn by seeing, not just reading: turns long online lessons into short interactive cards, visuals, mini-labs and quizzes.",
   "permissions": [
     "storage",
     "scripting",
