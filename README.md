@@ -1,57 +1,102 @@
 # LearnVisual
 
-<img src="icons/icon128.png" width="64" align="right" alt="">
+<img src="icons/icon128.png" width="72" align="right" alt="LearnVisual logo">
 
 **Learn by seeing, not just reading.**
 
-LearnVisual is a Chrome extension that turns long, text-heavy online lessons into short interactive cards: animations, diagrams, hands-on mini-labs, quizzes and recaps, built right on top of the page you're studying.
+LearnVisual is a Chrome extension (Manifest V3) that turns long, text-heavy online lessons into short interactive cards. The cards add animations, diagrams, hands-on simulators, quizzes and recaps on top of the page you are already studying.
 
-The goal is to work across learning platforms. Each platform is a small module that knows how to read its pages, and each topic can add its own visuals and exercises.
+It is built to work across learning platforms. Each platform needs an adapter that finds the lesson on its pages, and each topic can add its own visuals and exercises.
 
-**Supported today:** PortSwigger Web Security Academy (topic pages and learning paths), with deep interactive content for path traversal. More platforms and topics are planned.
+| Platform | Status | Notes |
+| --- | --- | --- |
+| PortSwigger Web Security Academy | Supported | Topic pages and learning paths. Full interactive pack for path traversal. |
+| Other platforms | Planned | Contributions welcome. See [Adding a platform](#adding-a-platform). |
 
-> Unofficial. Not affiliated with or endorsed by any of the platforms it supports.
+> LearnVisual is an independent project. It is not affiliated with or endorsed by any platform it supports.
 
-## Install
+## Features
 
-1. Open `chrome://extensions`.
-2. Turn on **Developer mode** (top right).
-3. Click **Load unpacked** and choose this folder.
-4. Open any page under `https://portswigger.net/web-security/`, then click **▶ Interactive lesson** (bottom right) or the toolbar icon.
+**Available on every supported lesson**
+- **Card player:** splits the lesson into one-idea cards with a section progress bar. Navigate with `←` `→`; `Esc` closes the player.
+- **Skim mode** (`S`): collapses long paragraphs to their key sentence, expandable on demand.
+- **URL anatomy:** a colour-coded breakdown of every URL in a code sample, with likely attack payloads highlighted.
+- **Inline entry points:** a "See this interactively" button under each code sample on the normal page.
+- **Recap and resume:** a summary card at the end, and reading progress saved per lesson.
 
-After you change code, click the ↻ reload icon on the extension card and refresh the Academy page.
+**Topic pack: path traversal**
+- Request-flow animation (browser → application → filesystem), in normal and attack mode.
+- Folder-tree animation of how each `../` resolves. The path can be edited and replayed.
+- `/etc/passwd` field explainer.
+- Defense-pipeline simulator, shown beside each obstacle described in the lesson: blocked sequences, non-recursive stripping, double URL-decoding, required prefix, required extension with null-byte truncation, and canonical-path validation.
+- Practice playground with saved progress, and a five-question quiz.
 
-## What it does
+## Installation
 
-**On every Academy page**
-- Splits the article into short cards, one idea each, with a section progress bar. Use ← → to move, Esc to close.
-- **Skim mode** (press S) shows only the first sentence of long paragraphs. Click **more** to expand one.
-- Shows a colour-coded breakdown of every URL in a code block. Click a part to see what it does, with payloads flagged.
-- Adds a **✨ See this interactively** button under code blocks on the normal page.
-- Ends with a recap card, and remembers where you stopped.
+**Chrome Web Store:** pending review.
 
-**Path traversal lessons**
-- **Request-flow animation**: browser → app → filesystem, in normal and attack mode.
-- **Folder-tree animation**: watch each `../` climb a level. You can edit the payload.
-- **/etc/passwd explainer**: click a field to see what it means.
-- **Mini-lab under each obstacle** (blocked `../`, stripped once, double-encoding, required prefix, `.png` + null byte), showing every step the server takes on your input.
-- **Defense playground** with all scenarios, including the secure version, plus a 5-question quiz.
+**From source:**
+1. Clone this repository.
+2. Open `chrome://extensions` and enable **Developer mode**.
+3. Click **Load unpacked** and select the repository folder.
+4. Open a lesson under `https://portswigger.net/web-security/`, then click the LearnVisual toolbar icon or the launcher in the bottom-right corner.
 
-## Adding another topic
+After changing the source, reload the extension in `chrome://extensions` and refresh the lesson page.
 
-Copy `src/topics/path-traversal.js` and call `AV.registerTopic({ id, match, breakBefore, cardExtras, extraCards })`.
-To make a new kind of code block interactive, call `AV.registerVisual({ id, priority, test, render })`.
-Then add the file to `content_scripts.js` in `manifest.json`, before `src/player.js`.
+## Architecture
 
-## Files
+Content scripts load in the order listed in `manifest.json` and share a single isolated-world namespace, `AV`.
 
-| File | Purpose |
+| Module | Responsibility |
 | --- | --- |
-| `src/lesson.js` | Splits the article into sections and cards |
-| `src/player.js` / `player.css` | The full-screen card player (Shadow DOM, so the site's CSS doesn't interfere) |
-| `src/visuals/url-anatomy.js` | URL breakdown (all topics) |
-| `src/visuals/traversal.js` | Fake filesystem, path resolution, folder-tree animation |
-| `src/topics/path-traversal.js` | Flow diagram, passwd explainer, defense pipeline, quiz |
-| `src/components/quiz.js` | Reusable quiz |
-| `icons/logo.svg` | Logo source for 48px and up. Text goes into a glass lens and comes out as diagram shapes |
-| `icons/logo-small.svg` | Simplified logo for 16px and 32px |
+| `src/util.js` | DOM factory, storage wrapper, and the visual and topic registries. Must load first. |
+| `src/lesson.js` | Finds the lesson on the page (`AV.findArticle`) and builds the section and card model (`AV.buildLesson`). |
+| `src/visuals/url-anatomy.js` | URL anatomy visual. Works on any platform. |
+| `src/visuals/traversal.js` | Simulated filesystem, path normalisation and the animated folder tree. |
+| `src/components/quiz.js` | Reusable multiple-choice quiz. |
+| `src/topics/path-traversal.js` | Path traversal topic pack: flow diagram, passwd explainer, defense simulator and quiz. |
+| `src/player.js`, `src/player.css` | Full-screen card player, isolated in a shadow root. |
+| `src/main.js` | Entry point. Builds and mounts the player, and rebuilds when the page swaps content. |
+| `src/background.js` | Toolbar action. Injects the content scripts on demand into tabs opened before installation. |
+
+### Adding a platform
+
+1. Add the platform's URL pattern to `content_scripts.matches` in `manifest.json`, and to the `ACADEMY` pattern in `src/background.js`.
+2. Teach `AV.findArticle()` in `src/lesson.js` to find the platform's lesson container and title heading.
+3. If the platform uses its own markup for code samples, extend the `isCode` check in `src/lesson.js`.
+
+A dedicated platform-adapter registry is planned, so that each platform lives in its own file.
+
+### Adding a topic pack
+
+Create a file under `src/topics/` that calls:
+
+```js
+AV.registerTopic({
+  id: 'sql-injection',
+  match: (location) => /sql-injection/.test(location.pathname),
+  breakBefore: (el) => false,       // optional: force card breaks at specific paragraphs
+  cardExtras: (card, player) => [], // optional: elements appended to a card
+  extraCards: (player) => [],       // optional: practice cards added after the lesson
+});
+```
+
+To make a new kind of code sample interactive, register a visual:
+
+```js
+AV.registerVisual({ id, priority, test: (codeText, ctx) => boolean, render: (codeText, ctx) => Element });
+```
+
+Add the new file to `content_scripts.js` in `manifest.json`, before `src/player.js`.
+
+## Privacy
+
+LearnVisual collects no personal data and sends nothing to any server. Lesson content is processed locally in the browser, and only reading progress and preferences are stored, in `chrome.storage.local`. See [PRIVACY.md](PRIVACY.md).
+
+## Contributing
+
+Bug reports and pull requests are welcome. When reporting a problem with a specific page, include its URL and what you expected to see. Please keep changes focused, and test new platform adapters on several lesson pages.
+
+## License
+
+[MIT](LICENSE) © 2026 Omar Banat
