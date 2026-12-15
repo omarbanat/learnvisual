@@ -1,0 +1,59 @@
+{
+  "manifest_version": 3,
+  "name": "LearnVisual",
+  "version": "0.3.0",
+  "description": "Turns long security lessons into short interactive cards with visuals, mini-labs and quizzes. Unofficial; works on PortSwigger Web Security Academy.",
+  "permissions": [
+    "storage",
+    "scripting",
+    "activeTab"
+  ],
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "LearnVisual: open interactive lesson",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png",
+      "48": "icons/icon48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://portswigger.net/web-security/*"
+      ],
+      "js": [
+        "src/util.js",
+        "src/lesson.js",
+        "src/visuals/url-anatomy.js",
+        "src/visuals/traversal.js",
+        "src/components/quiz.js",
+        "src/topics/path-traversal.js",
+        "src/player.js",
+        "src/main.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/player.css",
+        "icons/icon32.png",
+        "icons/icon48.png"
+      ],
+      "matches": [
+        "https://portswigger.net/*"
+      ]
+    }
+  ],
+  "short_name": "LearnVisual"
+}
