@@ -1,3 +1,10 @@
+/**
+ * LearnVisual: lesson player styles.
+ *
+ * Loaded into the player's shadow root, so nothing here leaks into the host page and host
+ * styles cannot leak in. Design tokens are defined as custom properties on :host.
+ */
+
 :host {
   all: initial;
   --bg: #0d1020;
@@ -16,6 +23,7 @@
   --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-family: var(--sans);
 }
+/* Hidden until the stylesheet has loaded, avoiding a flash of unstyled UI. */
 :host(:not(.ready)) { display: none; }
 
 * { box-sizing: border-box; }
@@ -159,7 +167,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-callout li { background: transparent; border: 0; padding: 2px 0 2px 22px; }
 .av-callout li::before { left: 0; top: 2px; }
 
-/* Skim mode */
+/* ---------- Skim mode ---------- */
 .av-more {
   display: none; margin-left: 6px; padding: 0 8px; border-radius: 999px; border: 1px solid var(--line);
   background: var(--panel-2); color: var(--accent); font-size: 12.5px; font-weight: 700; vertical-align: 1px;
@@ -167,7 +175,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .skim .av-skimmable:not(.open) .av-rest { display: none; }
 .skim .av-skimmable:not(.open) .av-more { display: inline-block; }
 
-/* Code */
+/* ---------- Code blocks ---------- */
 .av-code { position: relative; margin: 6px 0 16px; }
 .av-code pre {
   margin: 0; padding: 14px 16px; border-radius: 12px; overflow-x: auto; white-space: pre;
@@ -205,7 +213,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 }
 .av-file.bad { color: #ffc2cc; border-color: rgba(251,113,133,.45); }
 
-/* URL anatomy */
+/* ---------- Visual: URL anatomy ---------- */
 .av-ua-row { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px 2px; }
 .av-ua-part {
   display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
@@ -228,7 +236,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-ua-explain strong { color: var(--text); }
 .av-ua-explain code { color: #ffb3c0; }
 
-/* Traversal animator */
+/* ---------- Visual: traversal tree ---------- */
 .av-tr-inputrow { display: flex; align-items: center; gap: 4px; margin-bottom: 10px; }
 .av-tr-tokens { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 12px; }
 .av-tr-token {
@@ -261,7 +269,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-tr-result.show { opacity: 1; transform: none; }
 .av-tr-final code { color: #fff; font-weight: 700; }
 
-/* Flow diagram */
+/* ---------- Visual: request flow ---------- */
 .av-segs { display: inline-flex; padding: 3px; border-radius: 10px; background: #070912; border: 1px solid var(--line); margin-bottom: 14px; }
 .av-seg { border: 0; background: none; color: var(--muted); padding: 6px 12px; border-radius: 8px; font-size: 13.5px; font-weight: 600; }
 .av-seg.on { background: var(--panel-2); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
@@ -291,7 +299,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-flow-msg { min-height: 92px; }
 .av-flow-title { font-weight: 700; }
 
-/* passwd explainer */
+/* ---------- Visual: /etc/passwd explainer ---------- */
 .av-pw { padding: 10px 12px; border-radius: 10px; background: #070912; border: 1px solid var(--line); overflow-x: auto; }
 .av-pw-line { white-space: nowrap; font-family: var(--mono); font-size: 13.5px; line-height: 1.9; }
 .av-pw-colon { color: var(--muted); }
@@ -301,7 +309,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .f4 { color: #c7cde6; } .f5 { color: #9cc8ff; } .f6 { color: #8ff0c8; }
 .av-pw-legend { display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 12px; font-weight: 700; }
 
-/* Playground */
+/* ---------- Defense simulator ---------- */
 .av-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
 .av-pill-btn {
   border: 1px solid var(--line); background: #070912; color: var(--muted);
@@ -351,7 +359,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-pg-resp-head code { font-weight: 700; }
 .av-pg .av-tr { margin-top: 12px; box-shadow: none; }
 
-/* Quiz */
+/* ---------- Quiz ---------- */
 .av-quiz-score { font-weight: 800; color: var(--accent); margin-bottom: 14px; }
 .av-quiz-q { margin-bottom: 18px; padding: 16px 18px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 .av-quiz-num { font-size: 12px; font-weight: 800; color: var(--muted); }
@@ -378,7 +386,7 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-quiz-why.ok strong { color: var(--ok); }
 .av-quiz-why.bad strong { color: var(--bad); }
 
-/* Recap */
+/* ---------- Recap ---------- */
 .av-recap { display: grid; gap: 10px; }
 .av-recap-row {
   display: grid; grid-template-columns: 36px 1fr auto; gap: 14px; align-items: center;

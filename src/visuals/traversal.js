@@ -1,8 +1,15 @@
-// Path traversal engine: a fake server filesystem, path resolution, and an animated tree.
+/**
+ * LearnVisual: path traversal engine and folder-tree visual.
+ *
+ * Provides a small simulated Linux filesystem, path walking and normalisation that mirror OS
+ * semantics (`.` is a no-op, `..` is clamped at the root, `\` is accepted as a separator), and an
+ * animated tree that visualises how a traversal payload resolves.
+ */
 (() => {
   const AV = globalThis.AV;
   const { h } = AV;
 
+  // The application's base directory, as used throughout the lesson.
   const BASE = '/var/www/images';
 
   const PASSWD = [
@@ -12,7 +19,7 @@
     'carlos:x:12002:12002::/home/carlos:/bin/bash',
   ].join('\n');
 
-  // A small, believable Linux filesystem. Strings are files, objects are folders.
+  // Simulated filesystem: strings are files, objects are directories, `__denied` marks unreadable entries.
   const FS = {
     etc: { passwd: PASSWD, hosts: '127.0.0.1   localhost\n10.0.4.2    db.internal', shadow: { __denied: true } },
     home: { carlos: { 'secret.txt': 'carlos: my backup password is hunter2' } },
@@ -28,6 +35,7 @@
   const fmt = (parts) => '/' + parts.join('/');
   const splitAbs = (p) => p.split(/[\/\\]+/).filter(Boolean);
 
+  /** Resolves path segments to a filesystem node; undefined when missing or not traversable. */
   function lookup(parts) {
     let node = FS;
     for (const p of parts) {
@@ -37,7 +45,7 @@
     return node;
   }
 
-  /** Read a resolved path from the fake filesystem. */
+  /** Reads a normalised path, returning an HTTP-style status and body. */
   function readFile(parts) {
     const node = lookup(parts);
     if (node === undefined) return { status: 404, body: `No such file: ${fmt(parts)}` };
@@ -46,7 +54,7 @@
     return { status: 200, body: node };
   }
 
-  /** Split "../..\\etc/passwd" into tokens that keep their separator, for display. */
+  /** Tokenises a relative path into segments, preserving each separator for faithful display. */
   function tokenize(rel) {
     const out = [];
     const re = /([^\/\\]*)([\/\\]|$)/g;
@@ -55,7 +63,10 @@
     return out;
   }
 
-  /** Walk from a start directory through a relative path, recording each move. */
+  /**
+   * Walks `rel` from `startParts`, recording every move for animation.
+   * Mirrors OS semantics: `.` is a no-op and `..` at the root is clamped.
+   */
   function walk(startParts, rel) {
     const cur = [...startParts];
     const steps = [];
@@ -79,12 +90,12 @@
     return { steps, final: cur };
   }
 
-  /** Normalise any absolute path ("/a/b/../c" → "/c"). */
+  /** Normalises an absolute path, e.g. "/a/b/../c" becomes "/c". */
   function resolve(path) {
     return fmt(walk([], path.replace(/^[\/\\]+/, '')).final);
   }
 
-  /** Work out where an animation should start from code text such as a URL or a full path. */
+  /** Derives the animation's start directory and relative path from a URL or file path. */
   function interpret(text) {
     const t = text.trim();
     const q = t.match(/filename=([^&\s"']+)/i);
@@ -98,12 +109,14 @@
     return { start: splitAbs(BASE), rel: t };
   }
 
+  /** True when the text contains a raw or percent-encoded traversal sequence. */
   const looksLikeTraversal = (t) => /\.\.[\/\\]|%2e%2e|%252e/i.test(t);
 
   // ---- Animated tree -----------------------------------------------------
 
+  /** Builds the renderable tree, including any paths visited by the current walk. */
   function buildTree(extraPaths) {
-    // Copy FS shape into a tree of {name, dir, children}.
+    // Project the filesystem object into a renderable tree of { name, dir, children }.
     const toNode = (name, val) => ({
       name,
       dir: typeof val === 'object',
@@ -112,10 +125,10 @@
         : [],
     });
     const root = toNode('', FS);
-    // Only show the Windows folder when a path actually goes there.
+    // The Windows branch exists only to illustrate `..\` payloads; hide it unless visited.
     const wantsWindows = extraPaths.some((p) => p[0] === 'windows');
     if (!wantsWindows) root.children = root.children.filter((c) => c.name !== 'windows');
-    // Make sure every visited path exists (e.g. a file the attacker guessed).
+    // Ensure every visited path is present, marking guessed (non-existent) entries as ghosts.
     for (const parts of extraPaths) {
       let node = root;
       parts.forEach((p, i) => {
@@ -130,6 +143,7 @@
     return root;
   }
 
+  /** Renders the tree as indented rows and indexes each row by its absolute path. */
   function renderTree(root, rowsByPath) {
     const rows = [];
     const visit = (node, parts, depth) => {
@@ -149,8 +163,11 @@
   }
 
   /**
-   * Interactive animation of a traversal payload climbing the directory tree.
-   * opts: { start: string[], rel: string, editable?: boolean, title?: string }
+   * Animated traversal visual: highlights each step on the tree and reports the file that is
+   * ultimately opened.
+   *
+   * @param {{start: string[], rel: string, editable?: boolean, title?: string}} opts
+   * @returns {HTMLElement} The element exposes `el.av.setPath(start, rel)` and `el.av.play()`.
    */
   function TraversalAnimator(opts) {
     let start = opts.start;
@@ -273,7 +290,7 @@
     priority: 5,
     test: (text, ctx) => {
       if (!looksLikeTraversal(text)) return false;
-      // A URL whose very next code block shows the same path gets the tree there instead.
+      // When a URL is immediately followed by its resolved file path, animate the path instead.
       const isUrl = /^https?:|\?/.test(text.trim());
       if (isUrl && ctx.nextCode && looksLikeTraversal(ctx.nextCode) && !/^https?:/.test(ctx.nextCode)) return false;
       return true;

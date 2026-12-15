@@ -1,6 +1,16 @@
-// Clicking the toolbar icon toggles the interactive lesson on the current tab.
+/**
+ * LearnVisual: background service worker.
+ *
+ * Handles toolbar-action clicks. When the content script is already running in the tab, the
+ * click is forwarded as a toggle message. Otherwise (the tab predates the current install or
+ * update) the content scripts are injected on demand via activeTab + scripting and told to
+ * open the player as soon as the lesson is built.
+ */
+
+/** Pages on which the lesson player is supported. Keep in sync with the manifest matches. */
 const ACADEMY = /^https:\/\/portswigger\.net\/web-security\//;
 
+/** Shows a transient "!" badge with an explanatory tooltip; cleared after four seconds. */
 async function flashBadge(tabId, title) {
   await chrome.action.setBadgeBackgroundColor({ tabId, color: '#f5a524' });
   await chrome.action.setBadgeText({ tabId, text: '!' });
@@ -14,12 +24,12 @@ async function flashBadge(tabId, title) {
 chrome.action.onClicked.addListener(async (tab) => {
   if (!tab.id) return;
 
-  // 1. The content script is already on the page: just toggle.
+  // Fast path: the content script is live in this tab, so delegate the toggle to it.
   try {
     await chrome.tabs.sendMessage(tab.id, { type: 'AV_TOGGLE' });
     return;
   } catch (_) {
-    // No content script: the tab was opened before the extension was installed or reloaded.
+    // sendMessage rejects when there is no receiver, i.e. the tab predates the current install.
   }
 
   if (!ACADEMY.test(tab.url || '')) {
@@ -27,7 +37,7 @@ chrome.action.onClicked.addListener(async (tab) => {
     return;
   }
 
-  // 2. Inject it now and ask it to open as soon as it is ready.
+  // Slow path: seed the open-on-start flag, then inject the manifest's content scripts in order.
   try {
     const target = { tabId: tab.id };
     await chrome.scripting.executeScript({

@@ -1,11 +1,22 @@
-// The lesson player: a full-screen overlay that shows the article one card at a time.
+/**
+ * LearnVisual: lesson player.
+ *
+ * Full-screen overlay, isolated in a shadow root, that presents a lesson one card at a time with
+ * section progress, keyboard navigation, skim mode and persisted progress. Cards are built lazily
+ * and cached, so interactive state (animations, simulators, quizzes) survives navigation.
+ */
 (() => {
   const AV = globalThis.AV;
   const { h } = AV;
 
+  /** Section label used to group cards in the progress bar. */
   const segTitleOf = (c) => c.section?.title || c.sectionTitle || 'Lesson';
 
-  /** Hide everything after a paragraph's first sentence behind a "more" button. */
+  /**
+   * Skim-mode support: moves everything after a long paragraph's first sentence into a
+   * collapsible span. Visibility is driven purely by CSS, so toggling skim mode needs no
+   * re-render. Only direct text-node children are split, which keeps inline markup intact.
+   */
   function skimify(p) {
     if (AV.text(p).length < 170) return;
     let before = 0;
@@ -31,6 +42,7 @@
     }
   }
 
+  /** Lesson player bound to a single lesson model and an optional topic module. */
   class Player {
     constructor(lesson, topic) {
       this.lesson = lesson;
@@ -57,6 +69,7 @@
       this.onKey = this.onKey.bind(this);
     }
 
+    /** Restores saved progress, then renders the launcher and overlay into a shadow root. */
     async mount() {
       const saved = await AV.storage.get(this.storeKey, null);
       if (saved) {
@@ -113,6 +126,7 @@
       this.applySkim();
     }
 
+    /** Updates the floating launcher label: start, resume, or completed. */
     paintLauncher() {
       const resume = this.max > 0 && !this.done;
       this.launcher.replaceChildren(
@@ -122,13 +136,16 @@
           h('small', {}, resume ? `Card ${this.index + 1} of ${this.cards.length}` : `${this.cards.length} short cards with visuals`)));
     }
 
+    /** Toggles the overlay. Invoked by the toolbar action. */
     toggle() { this.isOpen ? this.close() : this.open(); }
 
+    /** Closes the overlay and removes the player from the page. */
     destroy() {
       if (this.isOpen) this.close();
       this.host?.remove();
     }
 
+    /** Opens the overlay at card `i` (defaults to the saved position) and locks page scrolling. */
     open(i) {
       this.isOpen = true;
       this.overlay.classList.add('show');
@@ -139,6 +156,7 @@
       this.go(typeof i === 'number' ? i : this.index, true);
     }
 
+    /** Closes the overlay, restores page scrolling and refreshes the launcher's resume state. */
     close() {
       this.isOpen = false;
       this.overlay.classList.remove('show');
@@ -148,6 +166,7 @@
       this.paintLauncher();
     }
 
+    /** Keyboard shortcuts. Ignored while the user is typing in a field inside the player. */
     onKey(e) {
       const target = e.composedPath()[0];
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
@@ -159,6 +178,7 @@
       e.stopPropagation();
     }
 
+    /** Flips skim mode and persists the preference. */
     toggleSkim() {
       this.skim = !this.skim;
       AV.storage.set('av:skim', this.skim);
@@ -171,6 +191,7 @@
       this.skimBtn.classList.toggle('on', this.skim);
     }
 
+    /** Navigates to card `i`, animating in the direction of travel, and persists progress. */
     go(i, instant) {
       if (i < 0 || i >= this.cards.length) return;
       const dir = i >= this.index ? 'fwd' : 'back';
@@ -188,6 +209,7 @@
       AV.storage.set(this.storeKey, { index: this.index, max: this.max, done: this.done });
     }
 
+    /** Syncs the progress bar, counter and footer buttons with the current position. */
     paintChrome() {
       const i = this.index;
       const cur = this.cards[i].segIndex;
@@ -205,11 +227,13 @@
       this.nextBtn.onclick = last ? () => this.close() : null;
     }
 
+    /** Returns the element for card `i`, building and caching it on first access. */
     cardEl(i) {
       if (!this.cache.has(i)) this.cache.set(i, this.buildCard(this.cards[i], i));
       return this.cache.get(i);
     }
 
+    /** Renders card chrome (kicker and headings) around the kind-specific body. */
     buildCard(card, i) {
       const seg = this.segs[card.segIndex];
       const head = [];
@@ -237,6 +261,11 @@
       return body;
     }
 
+    /**
+     * Converts one source node into player-ready elements: code blocks gain a copy action and
+     * any matching visuals, embeds become click-to-load, lab widgets become links, and prose is
+     * cloned (with IDs stripped to avoid collisions) and made skimmable.
+     */
     transform(node, card) {
       if (AV.isCodeBlock(node)) {
         const raw = node.textContent.replace(/^\s*\n/, '').replace(/\s+$/, '');
@@ -292,6 +321,7 @@
       return [clone];
     }
 
+    /** Final card: a one-line summary per section, with links back into the lesson. */
     buildRecap() {
       const rows = this.lesson.sections.map((s, si) => {
         const firstP = s.cards.flatMap((c) => c.nodes).find((n) => n.tagName === 'P');
@@ -303,7 +333,7 @@
             firstP ? h('div', { class: 'av-recap-sum' }, AV.firstSentence(AV.text(firstP))) : null),
           h('button', { class: 'av-btn ghost small', type: 'button', onClick: () => this.go(startIdx) }, 'Review'));
       });
-      // On learning paths, offer the site's own "Continue" button.
+      // On learning paths, hand off to the host page's own "Continue" control.
       const next = document.querySelector('#nextLink, .learning-path-content-main-bottom a.button-orange');
       const upNext = next && AV.text(next).replace(/^continue\s*/i, '');
       const cont = next ? h('div', { class: 'av-row-btns' }, h('button', {

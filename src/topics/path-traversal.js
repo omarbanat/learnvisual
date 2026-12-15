@@ -1,5 +1,12 @@
-// Topic module: path traversal. Adds a request-flow diagram, a /etc/passwd explainer,
-// a defense-pipeline playground (one mini-lab per obstacle) and a quiz.
+/**
+ * LearnVisual: topic module, path traversal.
+ *
+ * Contributes topic-specific visuals and practice: a request-flow diagram, an /etc/passwd field
+ * explainer, a defense-pipeline simulator (inline beside each documented obstacle, and as a full
+ * playground) and a quiz. The simulator models the server-side processing order described in the
+ * lesson, so each documented bypass succeeds against its own defense and fails against
+ * canonical-path validation.
+ */
 (() => {
   const AV = globalThis.AV;
   const { h } = AV;
@@ -7,7 +14,8 @@
   const BASE = T.BASE;
 
   // ---------------------------------------------------------------------------
-  // 1. Request-flow diagram: browser → app → filesystem → back.
+  // Request-flow diagram
+  // Step-through animation of one request, in normal and attack mode.
   // ---------------------------------------------------------------------------
   function FlowDiagram() {
     let mode = 'normal';
@@ -62,7 +70,7 @@
       nodes[s.node].classList.add('on');
       const laneList = s.lane === 'both' ? ['l1', 'l2'] : s.lane ? [s.lane] : [];
       laneList.forEach((l) => {
-        void lanes[l].offsetWidth; // restart the CSS animation
+        void lanes[l].offsetWidth; // force a reflow so the CSS animation restarts
         lanes[l].classList.add('on', s.dir);
       });
       msg.replaceChildren(
@@ -101,7 +109,8 @@
   });
 
   // ---------------------------------------------------------------------------
-  // 2. /etc/passwd explainer: click a field to learn what it means.
+  // /etc/passwd explainer
+  // Field-by-field breakdown of the file that most traversal demonstrations target.
   // ---------------------------------------------------------------------------
   const PASSWD_FIELDS = [
     ['Username', 'The account name. Attackers use these to guess logins or target accounts.'],
@@ -138,7 +147,15 @@
   });
 
   // ---------------------------------------------------------------------------
-  // 3. Defense pipeline playground.
+  // Defense-pipeline simulator
+  // Each scenario mirrors one defense from the lesson. Config flags:
+  //   block        reject input containing ../ or ..\
+  //   strip        remove ../ sequences in a single, non-recursive pass
+  //   doubleDecode URL-decode a second time after filtering
+  //   prefix       require the input to start with the base directory
+  //   suffix       require the input to end with .png
+  //   absolute     an absolute input replaces the base directory (path-join semantics)
+  //   canonical    resolve the full path, then require it to remain inside the base directory
   // ---------------------------------------------------------------------------
   const SCENARIOS = [
     {
@@ -186,7 +203,14 @@
   ];
   const byId = Object.fromEntries(SCENARIOS.map((s) => [s.id, s]));
 
-  /** Run a raw parameter value through the scenario's server-side processing. */
+  /**
+   * Simulates server-side handling of a raw `filename` value under a scenario's defenses.
+   * Stage order follows the lesson: decode, block/strip, second decode, prefix and suffix
+   * checks, path construction, null-byte truncation, normalisation, canonical-path check.
+   *
+   * @returns {{stages: Array<{name, note, value, status}>, resolved?: string, path?: string,
+   *            response: {status: number, body: string}}}
+   */
   function runPipeline(raw, cfg) {
     const stages = [];
     const add = (name, note, value, status = 'ok') => stages.push({ name, note, value, status });
@@ -251,11 +275,15 @@
     return { stages, resolved, path, response: read };
   }
 
+  // chrome.storage key holding the scenarios the learner has solved.
   const solvedKey = 'av:pt:solved';
 
   /**
-   * opts: { scenarios: string[], examples?: string[], title?: string }
-   * With one scenario the picker is hidden (compact, inline in a card).
+   * Simulator UI. With a single scenario it renders compactly for inline use within a card;
+   * with several it adds a scenario picker and tracks solved state across sessions.
+   *
+   * @param {{scenarios: string[], examples?: string[], title?: string}} opts
+   *        `examples` are payloads lifted from the lesson text, offered as one-click inputs.
    */
   function Playground(opts) {
     let scenario = byId[opts.scenarios[0]];
@@ -369,7 +397,7 @@
   }
 
   // ---------------------------------------------------------------------------
-  // 4. Quiz.
+  // Quiz
   // ---------------------------------------------------------------------------
   const QUIZ = [
     {
@@ -410,8 +438,9 @@
   ];
 
   // ---------------------------------------------------------------------------
-  // Topic wiring.
+  // Topic registration
   // ---------------------------------------------------------------------------
+  // Maps lesson paragraphs to the simulator scenario that demonstrates them.
   const CARD_SCENARIOS = [
     [/absolute path from the filesystem root/i, 'absolute'],
     [/nested traversal sequences/i, 'nested'],
@@ -421,13 +450,14 @@
     [/getCanonicalPath/i, 'secure'],
   ];
 
+  // Heuristic for inline code worth offering as a one-click example payload.
   const payloadLike = (s) => /\.\.|%2e|%00|^\/etc|^filename=/i.test(s);
 
   AV.registerTopic({
     id: 'path-traversal',
     match: (loc) => /path-traversal|directory-traversal/i.test(loc.pathname),
 
-    // Give each obstacle its own card so its mini-lab sits right next to it.
+    // Force a card break at each documented obstacle so its simulator sits beside its explanation.
     breakBefore: (el) => CARD_SCENARIOS.some(([re]) => re.test(AV.text(el))),
 
     cardExtras(card) {

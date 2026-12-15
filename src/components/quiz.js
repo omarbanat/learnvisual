@@ -1,10 +1,18 @@
-// Generic multiple-choice quiz with instant feedback.
+/**
+ * LearnVisual: multiple-choice quiz component.
+ *
+ * Renders a self-scoring quiz with immediate per-question feedback and an explanation. Holds no
+ * state beyond the rendered DOM; completion is reported through the optional callback.
+ */
 (() => {
   const AV = globalThis.AV;
   const { h } = AV;
 
   /**
-   * questions: [{ q, code?, options: [string], answer: index, why }]
+   * @param {Array<{q: string, code?: string, options: string[], answer: number, why: string}>} questions
+   *        `answer` is the index of the correct option; `why` is shown once the question is answered.
+   * @param {{onComplete?: (correct: number, total: number) => void}} [options]
+   * @returns {HTMLElement}
    */
   AV.Quiz = function Quiz(questions, { onComplete } = {}) {
     let answered = 0;

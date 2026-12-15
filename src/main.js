@@ -1,4 +1,9 @@
-// Entry point: build the lesson from the page and mount the player.
+/**
+ * LearnVisual: content-script entry point.
+ *
+ * Builds the lesson model for the current page, mounts the player, wires the toolbar toggle,
+ * and rebuilds when the host page swaps lesson content in place (learning-path navigation).
+ */
 (() => {
   const AV = globalThis.AV;
   if (AV.started) return;
@@ -8,10 +13,10 @@
   AV.logoUrl = AV.logoUrl || chrome.runtime.getURL('icons/icon48.png');
   AV.logoSmallUrl = AV.logoSmallUrl || chrome.runtime.getURL('icons/icon32.png');
 
-  let state = 'pending'; // pending | ready | none
-  let current = null; // { player, container, signature }
+  let state = 'pending'; // 'pending' | 'ready' | 'none' (no lesson on this page)
+  let current = null; // { player, container, signature }, used for change detection
 
-  /** A small message in the corner, so a click on the icon never silently does nothing. */
+  /** Transient corner notice. Guarantees feedback when the toolbar action cannot proceed. */
   function toast(text) {
     document.getElementById('learnvisual-toast')?.remove();
     const el = AV.h('div', {
@@ -27,10 +32,12 @@
     setTimeout(() => el.remove(), 5000);
   }
 
+  /** Removes all injected UI, including instances left behind by a previous extension context. */
   function removeUi() {
     document.querySelectorAll('#learnvisual-host, .learnvisual-inline, #academy-visualizer-host, .academy-visualizer-inline').forEach((e) => e.remove());
   }
 
+  /** Adds an inline entry point beneath each code block that has an interactive visual. */
   function addInlineButtons(player) {
     player.cards.forEach((card, i) => {
       if (card.kind !== 'content') return;
@@ -53,12 +60,14 @@
     });
   }
 
+  /** Inexpensive fingerprint of the lesson content, used to detect in-place page swaps. */
   const signatureOf = (article) => article
     ? `${AV.text(article.h1)}|${article.container.querySelectorAll('p, li, code.code-scrollable').length}`
     : '';
 
+  /** (Re)builds the lesson and player. Safe to call repeatedly: tears down prior UI first. */
   async function start() {
-    // Copies left behind by an earlier version of the extension (after a reload).
+    // UI from a previous extension context survives extension reloads; clear it before mounting.
     removeUi();
     current = null;
 
@@ -93,7 +102,7 @@
     AV.openOnStart = false;
   });
 
-  // Toolbar icon. Registered right away so a click is never lost.
+  // Register the toolbar listener before the first build so early clicks are deferred, not dropped.
   if (globalThis.chrome?.runtime?.onMessage) {
     chrome.runtime.onMessage.addListener((msg) => {
       if (msg?.type !== 'AV_TOGGLE') return;
@@ -103,7 +112,9 @@
     });
   }
 
-  // Learning paths can swap the lesson without a full page load ("Continue"). Rebuild when that happens.
+  // Learning-path navigation can replace lesson content without a page load, so rebuild on change.
+  // Debounced, skipped while the player is open, and keyed on a content signature so mutations
+  // caused by our own UI are ignored.
   let debounce = null;
   new MutationObserver(() => {
     clearTimeout(debounce);
@@ -118,6 +129,6 @@
     }, 600);
   }).observe(document.body, { childList: true, subtree: true });
 
-  // Lab-status widgets are filled in by the site's own scripts: give them a moment.
+  // Defer the first build briefly: lab-status widgets are hydrated by the host page's own scripts.
   setTimeout(run, 400);
 })();

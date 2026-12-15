@@ -1,8 +1,20 @@
-// Shared helpers. Every content script shares the `AV` namespace.
+/**
+ * LearnVisual: shared utilities and extension registries.
+ *
+ * All content scripts share a single isolated-world global, `AV`. This file must load first:
+ * it provides DOM helpers, storage, and the registries that visuals and topic modules plug into.
+ */
 (() => {
   const AV = (globalThis.AV = globalThis.AV || {});
 
-  /** Tiny element builder: h('div', {class: 'x', onClick: fn}, child, 'text', [more]) */
+  /**
+   * Minimal hyperscript-style element factory.
+   * Supported props: `class`, `style` (object, including custom properties), `dataset`,
+   * `value`, `onX` event handlers, and plain attributes. Children may be nodes, strings
+   * or arbitrarily nested arrays; null and false are skipped.
+   *
+   * @example h('button', { class: 'av-btn', onClick: next }, 'Next')
+   */
   AV.h = function h(tag, props, ...kids) {
     const el = document.createElement(tag);
     for (const [k, v] of Object.entries(props || {})) {
@@ -26,23 +38,28 @@
     return el;
   };
 
+  /** Whitespace-normalised text content of an element. */
   AV.text = (el) => (el?.textContent || '').replace(/\s+/g, ' ').trim();
 
+  /** Promise-based delay. */
   AV.sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  /** Percent-decode byte by byte (never throws, unlike decodeURIComponent). */
+  /** Percent-decodes byte-wise. Unlike decodeURIComponent, it never throws on malformed input. */
   AV.percentDecode = (s) => s.replace(/%([0-9a-f]{2})/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
 
-  /** Make invisible characters visible for display. */
+  /** Renders control characters (currently NUL) visibly, for display only. */
   AV.showInvisible = (s) => s.replace(/\0/g, '␀');
 
-  /** First sentence of a string. */
+  /** Returns the first sentence of `s`, or `s` unchanged when no sentence boundary is found. */
   AV.firstSentence = (s) => {
     const m = s.match(/^(.+?[.!?])(\s|$)/);
     return m ? m[1] : s;
   };
 
-  /** chrome.storage.local with a localStorage fallback (for the test harness). */
+  /**
+   * Async key-value storage backed by chrome.storage.local. Falls back to localStorage when the
+   * extension context is unavailable (invalidated after an update, or in a local test harness).
+   */
   AV.storage = {
     async get(key, fallback) {
       try {
@@ -67,8 +84,10 @@
   };
 
   // ---- Visual registry -------------------------------------------------
-  // A visual turns a code block into something interactive.
-  // { id, priority, test(codeText, ctx) => bool, render(codeText, ctx) => Element }
+  // A visual renders an interactive element for a matching code block.
+  // Contract: { id, priority, test(codeText, ctx) => boolean, render(codeText, ctx) => Element }
+  // Every matching visual is rendered, highest priority first. `ctx.nextCode` holds the text of
+  // the following code block, letting a visual defer to a more specific one.
   AV.visuals = [];
   AV.registerVisual = (v) => {
     AV.visuals.push({ priority: 0, ...v });
@@ -79,8 +98,10 @@
   });
 
   // ---- Topic registry --------------------------------------------------
-  // A topic adds visuals, per-card extras and extra cards (playground, quiz) for one subject.
-  // { id, match(location) => bool, cardExtras(card, player) => Element[], extraCards(player) => Card[] }
+  // A topic module contributes subject-specific behaviour on matching pages.
+  // Contract: { id, match(location) => boolean, breakBefore?(el) => boolean,
+  //             cardExtras?(card, player) => Element[], extraCards?(player) => Card[] }
+  // The first topic whose match() returns true is used.
   AV.topics = [];
   AV.registerTopic = (t) => AV.topics.push(t);
   AV.topicFor = (loc) => AV.topics.find((t) => t.match(loc)) || null;

@@ -1,30 +1,44 @@
-// Splits an Academy article into sections and bite-sized cards.
+/**
+ * LearnVisual: lesson model.
+ *
+ * Locates the article on the page and segments it into sections (one per <h2>) and cards
+ * (bounded by a reading-weight budget), producing the data model consumed by the player.
+ */
 (() => {
   const AV = globalThis.AV;
 
-  // A card is "full" once it holds about this much reading weight.
+  // Soft per-card reading budget, roughly in characters. Code blocks that render a visual
+  // carry extra weight so that cards with diagrams stay short.
   const CARD_BUDGET = 420;
 
+  // Page chrome and host widgets that never belong in a card.
   const SKIP_SELECTOR = [
     'script', 'style', 'noscript', 'nav', 'aside', 'footer', 'form', 'button',
     '.breadcrumb-list', '[class*="pagination"]', '[class*="learning-path-nav"]',
   ].join(',');
 
-  // Elements kept whole (not flattened) even though they are <div>s.
+  // Containers treated as atomic blocks rather than layout wrappers to descend into.
   const COMPONENT_SELECTOR = [
     '.highlightedarea', '.youtube-wrapper', '[widget-id]', '.code-scrollable',
     'pre', 'table', 'figure', 'img', 'iframe',
   ].join(',');
 
+  // A <div> with any of these direct children is a layout wrapper and gets flattened.
   const BLOCK_CHILD = ':scope > p, :scope > ul, :scope > ol, :scope > h2, :scope > h3, :scope > code, :scope > pre, :scope > div, :scope > img';
 
+  // Block-level code samples. The Academy renders them as <code class="code-scrollable"> outside
+  // of paragraphs, so a bare <code> outside inline context is also treated as a block.
   const isCode = (el) => el.matches('code.code-scrollable, pre, code[class*="code"]') ||
     (el.tagName === 'CODE' && el.parentElement && !el.parentElement.matches('p, li, td, span, a, strong, em'));
 
   /**
-   * Find the lesson text and its title heading. Two layouts exist:
-   *  - Learning-path pages: <div class="learning-path-content-main-static"><h2>Title</h2><p>…
-   *  - Topic pages:         <main> … <h1>Title</h1><p>…
+   * Locates the lesson container and its title heading.
+   *
+   * Supported layouts:
+   *  - Learning-path pages: `.learning-path-content-main-static`, titled by its first heading (<h2>).
+   *  - Topic pages: the first <h1>, preferably inside <main>; its parent is the container.
+   *
+   * @returns {{container: Element, h1: Element, kind: 'learning-path'|'topic'} | null}
    */
   AV.findArticle = () => {
     const lp = document.querySelector('.learning-path-content-main-static');
@@ -36,6 +50,7 @@
     return null;
   };
 
+  /** Returns the content blocks that follow the title, descending into layout wrappers. */
   function flatten(container, h1) {
     const out = [];
     let seenH1 = false;
@@ -56,6 +71,7 @@
     return out;
   }
 
+  /** Approximate reading cost of a block, used to decide where cards break. */
   function weightOf(el) {
     if (isCode(el)) return 70 + (AV.visualsFor(AV.text(el)).length ? 320 : 0);
     if (el.tagName === 'IMG' || el.querySelector?.('img')) return 220;
@@ -68,14 +84,23 @@
   const endsWithColon = (el) => !!el && /:$/.test(AV.text(el));
 
   /**
-   * Lesson = { title, sections: [{title, cards}], cards: [Card] }
-   * Card   = { kind: 'content', nodes: [Element], section, sectionIndex, subtitle?, isSectionStart }
+   * Builds the lesson model.
+   *
+   *   Lesson  = { title, sections: Section[], cards: Card[] }
+   *   Section = { title, anchor?, cards: Card[] }
+   *   Card    = { kind: 'content', nodes: Element[], section, sectionIndex, subtitle?,
+   *               isSectionStart, nextCode: Map<Element, string|null> }
+   *
+   * Cards hold references to the live source nodes; the player clones them at render time.
+   *
+   * @param {{container: Element, h1: Element}} article  Result of AV.findArticle().
+   * @param {{breakBefore?: (el: Element) => boolean}} [options]  Topic hook forcing a card break.
    */
   AV.buildLesson = ({ container, h1 }, { breakBefore } = {}) => {
     const title = AV.text(h1);
     const flat = flatten(container, h1);
 
-    // Remember the code text that follows each code block (visuals use it to avoid duplication).
+    // Map each code block to the following block's text so visuals can avoid showing the same idea twice.
     const codes = flat.filter(isCode);
     const nextCode = new Map(codes.map((c, i) => [c, codes[i + 1] ? AV.text(codes[i + 1]) : null]));
 
@@ -111,7 +136,7 @@
       weight += weightOf(el);
     }
 
-    // A page with no sub-headings is one section, named after the page.
+    // Single-section pages (e.g. learning-path chunks) take the page title rather than "Introduction".
     if (sections.length === 1) sections[0].title = title;
 
     const kept = sections.filter((s) => s.cards.some((c) => c.nodes.length));

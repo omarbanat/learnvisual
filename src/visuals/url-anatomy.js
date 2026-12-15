@@ -1,11 +1,17 @@
-// Generic visual: colour-coded anatomy of any URL shown in a code block.
+/**
+ * LearnVisual: URL anatomy visual (platform-agnostic).
+ *
+ * Splits any URL found in a code block into protocol, host, endpoint and parameters, and flags
+ * parameter values that resemble common attack payloads.
+ */
 (() => {
   const AV = globalThis.AV;
   const { h } = AV;
 
+  // Absolute URLs, src/href/action attribute values, and request-line style paths with a query.
   const URL_RE = /(https?:\/\/[^\s"'<>]+)|(?:src|href|action)=["']([^"']+)["']|^((?:GET|POST|PUT|DELETE)\s+)?(\/[^\s]*\?[^\s]+)/i;
 
-  /** Recognise values that look like attack payloads, so learners see where the attack lives. */
+  /** Signatures of common payload classes, each paired with a learner-facing explanation. */
   const PAYLOAD_HINTS = [
     [/\.\.[\/\\]|%2e%2e|%252e|\.\.%/i, 'Path traversal sequence: climbs out of the intended folder.'],
     [/%00|\\0/i, 'Null byte: can cut a path short in some file APIs.'],
@@ -14,12 +20,14 @@
     [/^\/(etc|windows|proc)\b/i, 'Absolute path to a sensitive system file.'],
   ];
 
+  /** Returns the first URL-like string in `text`, or null. */
   function extractUrl(text) {
     const m = text.match(URL_RE);
     if (!m) return null;
     return m[1] || m[2] || m[4] || null;
   }
 
+  /** Parses a URL into scheme, host, path and an ordered list of query parameters. */
   function parse(url) {
     const m = url.match(/^(?:(https?:)\/\/([^\/?#]+))?([^?#]*)(?:\?([^#]*))?/i);
     if (!m) return null;
@@ -30,6 +38,7 @@
     return { scheme: m[1] || '', host: m[2] || '', path: m[3] || '/', params };
   }
 
+  /** Renders the interactive breakdown; clicking a part explains its role. */
   function render(text) {
     const url = extractUrl(text);
     const u = parse(url);
