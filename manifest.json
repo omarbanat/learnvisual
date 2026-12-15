@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LearnVisual",
-  "version": "0.3.0",
+  "version": "1.0.0",
   "description": "Learn by seeing, not just reading: turns long online lessons into short interactive cards, visuals, mini-labs and quizzes.",
   "permissions": [
     "storage",
