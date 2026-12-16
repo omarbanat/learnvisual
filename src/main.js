@@ -13,6 +13,8 @@
   AV.logoUrl = AV.logoUrl || chrome.runtime.getURL('icons/icon48.png');
   AV.logoSmallUrl = AV.logoSmallUrl || chrome.runtime.getURL('icons/icon32.png');
 
+  const NO_LESSON = 'LearnVisual: no lesson text found on this page. Open a lesson, article or reading page (for videos, open the transcript first).';
+
   let state = 'pending'; // 'pending' | 'ready' | 'none' (no lesson on this page)
   let current = null; // { player, container, signature }, used for change detection
 
@@ -62,7 +64,7 @@
 
   /** Inexpensive fingerprint of the lesson content, used to detect in-place page swaps. */
   const signatureOf = (article) => article
-    ? `${AV.text(article.h1)}|${article.container.querySelectorAll('p, li, code.code-scrollable').length}`
+    ? `${AV.text(article.h1)}|${article.container.querySelectorAll('p, li, pre, code.code-scrollable').length}`
     : '';
 
   /** (Re)builds the lesson and player. Safe to call repeatedly: tears down prior UI first. */
@@ -77,7 +79,7 @@
     if (!lesson?.cards.length) {
       state = 'none';
       AV.player = null;
-      if (AV.openOnStart) toast('LearnVisual: no lesson text found on this page. Open a topic or learning-path page.');
+      if (AV.openOnStart) toast(NO_LESSON);
       AV.openOnStart = false;
       return;
     }
@@ -108,27 +110,36 @@
       if (msg?.type !== 'AV_TOGGLE') return;
       if (state === 'ready' && AV.player) AV.player.toggle();
       else if (state === 'pending') AV.openOnStart = true;
-      else toast('LearnVisual: no lesson text found on this page. Open a topic or learning-path page.');
+      else toast(NO_LESSON);
     });
   }
 
-  // Learning-path navigation can replace lesson content without a page load, so rebuild on change.
+  // Learning-path navigation and single-page apps replace lesson content without a page load,
+  // so rebuild on change.
   // Debounced, skipped while the player is open, and keyed on a content signature so mutations
   // caused by our own UI are ignored.
+  // Pages that never stop mutating (video players, live editors) would starve a plain debounce,
+  // so a check also runs at least every MAX_WAIT ms while mutations keep coming.
+  const MAX_WAIT = 3000;
   let debounce = null;
+  let firstPending = 0;
   new MutationObserver(() => {
     clearTimeout(debounce);
+    if (!firstPending) firstPending = Date.now();
+    const wait = Date.now() - firstPending >= MAX_WAIT ? 0 : 600;
     debounce = setTimeout(() => {
+      firstPending = 0;
       if (state === 'pending') return;
       if (current?.player.isOpen) return;
       const article = AV.findArticle();
       const changed = !current
         ? !!article
-        : !article || article.container !== current.container || signatureOf(article) !== current.signature;
+        : !article || (!article.synthetic && article.container !== current.container) || signatureOf(article) !== current.signature;
       if (changed) { state = 'pending'; run(); }
-    }, 600);
+    }, wait);
   }).observe(document.body, { childList: true, subtree: true });
 
-  // Defer the first build briefly: lab-status widgets are hydrated by the host page's own scripts.
+  // Defer the first build briefly: lab-status widgets and app-rendered lessons are hydrated by
+  // the host page's own scripts.
   setTimeout(run, 400);
 })();

@@ -65,7 +65,9 @@
       this.done = false;
       this.skim = true;
       this.isOpen = false;
-      this.storeKey = `av:progress:${location.pathname}`;
+      // Academy keys predate multi-platform support and stay path-only so saved progress survives.
+      const site = location.hostname === 'portswigger.net' ? '' : location.hostname;
+      this.storeKey = `av:progress:${site}${location.pathname}`;
       this.onKey = this.onKey.bind(this);
     }
 
@@ -315,7 +317,7 @@
       clone.removeAttribute('id');
       clone.querySelectorAll?.('[id]').forEach((n) => n.removeAttribute('id'));
       clone.querySelectorAll?.('a[href]').forEach((a) => { a.target = '_blank'; a.rel = 'noopener'; });
-      if (clone.matches('.highlightedarea')) clone.classList.add('av-callout');
+      if (clone.matches(AV.platform?.callout || '.highlightedarea')) clone.classList.add('av-callout');
       if (clone.tagName === 'IMG') clone.classList.add('av-img');
       if (clone.tagName === 'P') skimify(clone);
       return [clone];

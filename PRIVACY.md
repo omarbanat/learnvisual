@@ -1,6 +1,6 @@
 # LearnVisual Privacy Policy
 
-_Last updated: 15 December 2026_
+_Last updated: 16 December 2026_
 
 LearnVisual is a browser extension that turns lesson pages on supported learning platforms into interactive cards.
 
@@ -19,7 +19,7 @@ LearnVisual does not collect, transmit, sell or share any personal or usage data
 | --- | --- |
 | `storage` | Saves reading progress and preferences locally. |
 | `activeTab`, `scripting` | Starts the lesson player on the current lesson tab when you click the toolbar icon. |
-| Site access (`portswigger.net/web-security/*`) | Reads lesson pages on the supported platform to build the cards. |
+| Site access (the lesson pages of each supported platform, listed in the [README](README.md#supported-platforms)) | Reads lesson pages on supported platforms to build the cards. On video lessons it reads the transcript you have opened. |
 
 ## Third-party content
 

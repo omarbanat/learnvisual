@@ -105,4 +105,32 @@
   AV.topics = [];
   AV.registerTopic = (t) => AV.topics.push(t);
   AV.topicFor = (loc) => AV.topics.find((t) => t.match(loc)) || null;
+
+  // ---- Platform registry -----------------------------------------------
+  // A platform adapter tells the lesson model where a site keeps its lessons. Adapters live in
+  // src/platforms/, one file per site, and are plain data unless a site needs custom logic.
+  //
+  // Contract (every field but id, name and hosts is optional):
+  //   id, name          Identifier and display name.
+  //   hosts: string[]   Hostnames the adapter serves: exact, or "*.example.com" for subdomains.
+  //   path: RegExp      Further restricts the adapter to matching pathnames.
+  //   container: string[]  Selectors for the lesson body, tried in order. The first one that
+  //                     holds enough prose wins.
+  //   title: string[]   Selectors for the lesson title. Defaults to the first <h1> in the
+  //                     container, then on the page, then the document title.
+  //   code: string      Extra selector for block-level code samples.
+  //   skip: string      Extra selector for page chrome to leave out of cards.
+  //   components: string  Extra selector for blocks to keep whole rather than descend into.
+  //   callout: string   Selector for note/warning boxes, styled as callouts in the player.
+  //   titleText(el): string  Turns the title element into text, for titles with icons or markup.
+  //   transcript: { container?: string, cue: string }  Video transcript, used when no container
+  //                     matches: its cues are grouped into paragraphs.
+  //   heuristic: boolean  Fall back to finding the densest block of prose (default true). Turn it
+  //                     off on video sites, where it would pick up comments or course blurbs.
+  //   find(): {container, h1, kind} | null  Replaces detection entirely.
+  AV.platforms = [];
+  AV.registerPlatform = (p) => AV.platforms.push({ heuristic: true, ...p });
+  const hostMatches = (host, name) => (host.startsWith('*.') ? name.endsWith(host.slice(1)) : name === host);
+  AV.platformFor = (loc) => AV.platforms.find((p) =>
+    p.hosts.some((host) => hostMatches(host, loc.hostname)) && (!p.path || p.path.test(loc.pathname))) || null;
 })();

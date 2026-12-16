@@ -7,8 +7,20 @@
  * open the player as soon as the lesson is built.
  */
 
-/** Pages on which the lesson player is supported. Keep in sync with the manifest matches. */
-const ACADEMY = /^https:\/\/portswigger\.net\/web-security\//;
+/** Converts a manifest match pattern such as `https://*.example.com/docs/*` to a RegExp. */
+function patternToRegExp(pattern) {
+  const [, scheme, host, path] = pattern.match(/^(\*|https?):\/\/([^/]+)(\/.*)$/) || [];
+  if (!scheme) return null;
+  const esc = (s) => s.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+  const hostRe = host === '*' ? '[^/]+' : host.startsWith('*.') ? `([^/]+\\.)?${esc(host.slice(2))}` : esc(host);
+  const schemeRe = scheme === '*' ? 'https?' : scheme;
+  return new RegExp(`^${schemeRe}://${hostRe}${esc(path).replace(/\*/g, '.*')}$`);
+}
+
+/** Pages on which the lesson player is supported: the manifest's content-script matches. */
+const SUPPORTED = chrome.runtime.getManifest().content_scripts
+  .flatMap((cs) => cs.matches).map(patternToRegExp).filter(Boolean);
+const isSupported = (url) => SUPPORTED.some((re) => re.test(url));
 
 /** Shows a transient "!" badge with an explanatory tooltip; cleared after four seconds. */
 async function flashBadge(tabId, title) {
@@ -32,8 +44,8 @@ chrome.action.onClicked.addListener(async (tab) => {
     // sendMessage rejects when there is no receiver, i.e. the tab predates the current install.
   }
 
-  if (!ACADEMY.test(tab.url || '')) {
-    await flashBadge(tab.id, 'Open a Web Security Academy page (portswigger.net/web-security/…) first');
+  if (!isSupported(tab.url || '')) {
+    await flashBadge(tab.id, 'LearnVisual does not support this site yet. See the README for supported platforms.');
     return;
   }
 

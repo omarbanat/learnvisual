@@ -8,10 +8,38 @@ LearnVisual is a Chrome extension (Manifest V3) that turns long, text-heavy onli
 
 It is built to work across learning platforms. Each platform needs an adapter that finds the lesson on its pages, and each topic can add its own visuals and exercises.
 
-| Platform | Status | Notes |
+## Supported platforms
+
+Each platform has an adapter in `src/platforms/`. **Verified** adapters were tested against real public lesson pages. **Best effort** adapters target pages that need an account, so their selectors could not be checked; when none match, LearnVisual looks for the densest block of lesson text on the page. Please report pages where the cards look wrong.
+
+| Platform | Pages | Status |
 | --- | --- | --- |
-| PortSwigger Web Security Academy | Supported | Topic pages and learning paths. Full interactive pack for path traversal. |
-| Other platforms | Planned | Contributions welcome. See [Adding a platform](#adding-a-platform). |
+| PortSwigger Web Security Academy | Topic pages and learning paths | Verified. Full interactive pack for path traversal. |
+| OWASP Cheat Sheet Series | Cheat sheets | Verified |
+| OWASP Web Security Testing Guide | Guide chapters | Verified |
+| picoCTF Primer | The primer | Verified |
+| MDN Web Docs | Guides, Learn area, reference | Verified |
+| W3Schools | Tutorials | Verified |
+| javascript.info | Tutorial chapters, translations included | Verified |
+| The Odin Project | Lessons | Verified |
+| Exercism | Concept pages, exercise instructions | Verified (concept pages) |
+| Codecademy | Articles; lessons best effort | Verified (articles) |
+| TryHackMe | Rooms (open the tasks you want first) | Best effort |
+| Hack The Box Academy | Module sections | Best effort |
+| CyberDefenders | Lab pages, blog | Best effort |
+| LetsDefend | Course lessons | Best effort |
+| PentesterLab | Exercises | Best effort |
+| freeCodeCamp | Curriculum steps, News tutorials | Best effort |
+| Educative | Course lessons, Answers, blog | Best effort |
+| Dataquest | Lessons, blog tutorials | Best effort |
+| Coursera | Reading items, video transcripts | Best effort |
+| edX | Course units (opens inside the unit frame) | Best effort |
+| Khan Academy | Articles | Best effort |
+| Udemy | Article lectures, video transcripts | Best effort |
+| LinkedIn Learning | Video transcripts | Best effort |
+| Pluralsight | Guides, video transcripts | Best effort |
+
+On video platforms the cards are built from the transcript: open the transcript panel before starting the player.
 
 > LearnVisual is an independent project. It is not affiliated with or endorsed by any platform it supports.
 
@@ -39,7 +67,7 @@ It is built to work across learning platforms. Each platform needs an adapter th
 1. Clone this repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
-4. Open a lesson under `https://portswigger.net/web-security/`, then click the LearnVisual toolbar icon or the launcher in the bottom-right corner.
+4. Open a lesson on a [supported platform](#supported-platforms), then click the LearnVisual toolbar icon or the launcher in the bottom-right corner.
 
 After changing the source, reload the extension in `chrome://extensions` and refresh the lesson page.
 
@@ -50,22 +78,39 @@ Content scripts load in the order listed in `manifest.json` and share a single i
 | Module | Responsibility |
 | --- | --- |
 | `src/util.js` | DOM factory, storage wrapper, and the visual and topic registries. Must load first. |
-| `src/lesson.js` | Finds the lesson on the page (`AV.findArticle`) and builds the section and card model (`AV.buildLesson`). |
+| `src/lesson.js` | Finds the lesson on the page (`AV.findArticle`) using the platform adapter, a video transcript or the densest block of prose, and builds the section and card model (`AV.buildLesson`). |
+| `src/platforms/*.js` | One adapter per platform: where the site keeps its lessons, titles, code samples and callouts. |
 | `src/visuals/url-anatomy.js` | URL anatomy visual. Works on any platform. |
 | `src/visuals/traversal.js` | Simulated filesystem, path normalisation and the animated folder tree. |
 | `src/components/quiz.js` | Reusable multiple-choice quiz. |
 | `src/topics/path-traversal.js` | Path traversal topic pack: flow diagram, passwd explainer, defense simulator and quiz. |
 | `src/player.js`, `src/player.css` | Full-screen card player, isolated in a shadow root. |
 | `src/main.js` | Entry point. Builds and mounts the player, and rebuilds when the page swaps content. |
-| `src/background.js` | Toolbar action. Injects the content scripts on demand into tabs opened before installation. |
+| `src/background.js` | Toolbar action. Injects the content scripts on demand into tabs opened before installation. Supported URLs come from the manifest's content-script matches. |
 
 ### Adding a platform
 
-1. Add the platform's URL pattern to `content_scripts.matches` in `manifest.json`, and to the `ACADEMY` pattern in `src/background.js`.
-2. Teach `AV.findArticle()` in `src/lesson.js` to find the platform's lesson container and title heading.
-3. If the platform uses its own markup for code samples, extend the `isCode` check in `src/lesson.js`.
+1. Create `src/platforms/<id>.js`:
 
-A dedicated platform-adapter registry is planned, so that each platform lives in its own file.
+   ```js
+   AV.registerPlatform({
+     id: 'example',
+     name: 'Example Academy',
+     hosts: ['learn.example.com'],             // exact hostnames, or '*.example.com'
+     path: /^\/lessons\//,                     // optional: only these pages
+     container: ['.lesson-body', 'article'],    // lesson body, tried in order
+     title: ['.lesson-body h1'],                // optional: defaults to the first <h1>
+     code: '.code-sample',                      // optional: extra code-block selector
+     skip: '.ad, .quiz-answer',                 // optional: chrome to leave out
+     callout: '.note, .warning',                // optional: boxes shown as callouts
+     transcript: { cue: '.transcript-line' },   // optional: for video lessons
+     heuristic: true,                           // optional: fall back to the densest prose block
+   });
+   ```
+
+   The full contract is documented above `AV.registerPlatform` in `src/util.js`. A site with an unusual layout can supply `find()` instead, as `src/platforms/portswigger.js` does.
+2. Add the file to both `content_scripts` entries in `manifest.json`, after `src/lesson.js`, and add the site's URL pattern to `matches` and its origin to `web_accessible_resources`.
+3. Test on several lesson pages, and on a catalogue or dashboard page of the same site, which should get no launcher.
 
 ### Adding a topic pack
 
