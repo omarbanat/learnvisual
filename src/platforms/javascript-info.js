@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: javascript.info (The Modern JavaScript Tutorial) and its translations.
+ * Learn Visual platform: javascript.info (The Modern JavaScript Tutorial) and its translations.
  * Verified against a public chapter.
  */
 AV.registerPlatform({

@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Coursera reading items, and video transcripts.
+ * Learn Visual platform: Coursera reading items, and video transcripts.
  * Course items need a session: selectors are unverified.
  */
 AV.registerPlatform({

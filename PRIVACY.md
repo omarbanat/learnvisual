@@ -1,16 +1,16 @@
-# LearnVisual Privacy Policy
+# Learn Visual Privacy Policy
 
 _Last updated: 16 December 2026_
 
-LearnVisual is a browser extension that turns lesson pages on supported learning platforms into interactive cards.
+Learn Visual is a browser extension that turns lesson pages on supported learning platforms into interactive cards.
 
 ## Data collection
 
-LearnVisual does not collect, transmit, sell or share any personal or usage data. It has no servers, analytics or tracking, and it does not use third-party services.
+Learn Visual does not collect, transmit, sell or share any personal or usage data. It has no servers, analytics or tracking, and it does not use third-party services.
 
 ## Data processed on your device
 
-- **Lesson content:** on supported pages, LearnVisual reads the lesson text in your browser so it can build the interactive cards. This content never leaves your device.
+- **Lesson content:** on supported pages, Learn Visual reads the lesson text in your browser so it can build the interactive cards. This content never leaves your device.
 - **Stored settings:** your reading position, skim-mode preference and completed exercises are saved with `chrome.storage.local` on your device. You can remove them at any time by uninstalling the extension.
 
 ## Permissions
@@ -23,7 +23,7 @@ LearnVisual does not collect, transmit, sell or share any personal or usage data
 
 ## Third-party content
 
-Lesson pages, and any videos they embed, are provided by the learning platform and are covered by that platform's own privacy policy. LearnVisual loads an embedded video only when you choose to play it.
+Lesson pages, and any videos they embed, are provided by the learning platform and are covered by that platform's own privacy policy. Learn Visual loads an embedded video only when you choose to play it.
 
 ## Changes
 

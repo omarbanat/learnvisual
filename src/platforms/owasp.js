@@ -1,5 +1,5 @@
 /**
- * LearnVisual platforms: OWASP Cheat Sheet Series and the Web Security Testing Guide (WSTG).
+ * Learn Visual platforms: OWASP Cheat Sheet Series and the Web Security Testing Guide (WSTG).
  * Both verified against public pages.
  */
 AV.registerPlatform({

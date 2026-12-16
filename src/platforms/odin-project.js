@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: The Odin Project lessons. Verified against a public lesson.
+ * Learn Visual platform: The Odin Project lessons. Verified against a public lesson.
  */
 AV.registerPlatform({
   id: 'odin-project',

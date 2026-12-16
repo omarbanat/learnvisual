@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Udemy article lectures, and transcripts of video lectures
+ * Learn Visual platform: Udemy article lectures, and transcripts of video lectures
  * (open the Transcript panel first). Course pages need a session: selectors are unverified.
  */
 AV.registerPlatform({

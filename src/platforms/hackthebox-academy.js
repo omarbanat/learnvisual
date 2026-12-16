@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Hack The Box Academy module sections.
+ * Learn Visual platform: Hack The Box Academy module sections.
  *
  * Section pages need a session, so the container selectors are unverified; detection falls
  * back to the densest block of prose. Public module previews are sign-up pages and are skipped.

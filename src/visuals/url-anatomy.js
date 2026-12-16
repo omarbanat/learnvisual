@@ -1,5 +1,5 @@
 /**
- * LearnVisual: URL anatomy visual (platform-agnostic).
+ * Learn Visual: URL anatomy visual (platform-agnostic).
  *
  * Splits any URL found in a code block into protocol, host, endpoint and parameters, and flags
  * parameter values that resemble common attack payloads.

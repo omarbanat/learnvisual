@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Codecademy lessons, articles and docs.
+ * Learn Visual platform: Codecademy lessons, articles and docs.
  * Lesson pages need a session: selectors are unverified and detection falls back to prose density.
  */
 AV.registerPlatform({

@@ -1,5 +1,5 @@
 /**
- * LearnVisual: path traversal engine and folder-tree visual.
+ * Learn Visual: path traversal engine and folder-tree visual.
  *
  * Provides a small simulated Linux filesystem, path walking and normalisation that mirror OS
  * semantics (`.` is a no-op, `..` is clamped at the root, `\` is accepted as a separator), and an

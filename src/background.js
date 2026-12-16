@@ -1,5 +1,5 @@
 /**
- * LearnVisual: background service worker.
+ * Learn Visual: background service worker.
  *
  * Handles toolbar-action clicks. When the content script is already running in the tab, the
  * click is forwarded as a toggle message. Otherwise (the tab predates the current install or
@@ -29,7 +29,7 @@ async function flashBadge(tabId, title) {
   await chrome.action.setTitle({ tabId, title });
   setTimeout(() => {
     chrome.action.setBadgeText({ tabId, text: '' }).catch(() => {});
-    chrome.action.setTitle({ tabId, title: 'LearnVisual: open interactive lesson' }).catch(() => {});
+    chrome.action.setTitle({ tabId, title: 'Learn Visual: open interactive lesson' }).catch(() => {});
   }, 4000);
 }
 
@@ -45,7 +45,7 @@ chrome.action.onClicked.addListener(async (tab) => {
   }
 
   if (!isSupported(tab.url || '')) {
-    await flashBadge(tab.id, 'LearnVisual does not support this site yet. See the README for supported platforms.');
+    await flashBadge(tab.id, 'Learn Visual does not support this site yet. See the README for supported platforms.');
     return;
   }
 
@@ -58,7 +58,7 @@ chrome.action.onClicked.addListener(async (tab) => {
     });
     await chrome.scripting.executeScript({ target, files: chrome.runtime.getManifest().content_scripts[0].js });
   } catch (err) {
-    console.warn('[LearnVisual] injection failed', err);
+    console.warn('[Learn Visual] injection failed', err);
     await flashBadge(tab.id, 'Could not start here. Refresh the page and try again.');
   }
 });

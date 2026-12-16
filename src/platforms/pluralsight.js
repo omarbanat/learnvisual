@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Pluralsight video transcripts (open the Transcript panel first) and
+ * Learn Visual platform: Pluralsight video transcripts (open the Transcript panel first) and
  * text-based guides. Course pages need a session: selectors are unverified.
  */
 AV.registerPlatform({

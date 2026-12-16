@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: LinkedIn Learning video transcripts (open the Transcript tab first).
+ * Learn Visual platform: LinkedIn Learning video transcripts (open the Transcript tab first).
  * Course pages need a session: selectors are unverified.
  */
 AV.registerPlatform({

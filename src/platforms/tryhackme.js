@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: TryHackMe rooms.
+ * Learn Visual platform: TryHackMe rooms.
  *
  * Room tasks are expandable panels loaded by the page's app. Only tasks that are open are in
  * the page, so open the tasks you want before starting the player. Selectors are unverified

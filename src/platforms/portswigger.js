@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: PortSwigger Web Security Academy.
+ * Learn Visual platform: PortSwigger Web Security Academy.
  *
  * Layouts:
  *  - Learning-path pages: `.learning-path-content-main-static`, titled by its first heading.

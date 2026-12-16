@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: freeCodeCamp curriculum and freeCodeCamp News tutorials.
+ * Learn Visual platform: freeCodeCamp curriculum and freeCodeCamp News tutorials.
  * Curriculum selectors are unverified (the page is rendered by the app); News uses its Ghost theme.
  */
 AV.registerPlatform({

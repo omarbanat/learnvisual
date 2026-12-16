@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Exercism concept pages and exercise instructions.
+ * Learn Visual platform: Exercism concept pages and exercise instructions.
  * Concept pages verified against a public page.
  */
 AV.registerPlatform({

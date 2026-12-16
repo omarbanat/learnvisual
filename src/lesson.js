@@ -1,5 +1,5 @@
 /**
- * LearnVisual: lesson model.
+ * Learn Visual: lesson model.
  *
  * Locates the article on the page and segments it into sections (one per <h2>) and cards
  * (bounded by a reading-weight budget), producing the data model consumed by the player.
@@ -131,7 +131,7 @@
    * may sit outside the container, as on sites that put it in a page header.
    *
    * @returns {{container: Element, h1: Element, kind: string, synthetic?: boolean} | null}
-   *   `synthetic` marks a container built by LearnVisual (a transcript) rather than found on the page.
+   *   `synthetic` marks a container built by Learn Visual (a transcript) rather than found on the page.
    */
   AV.findArticle = () => {
     const platform = (AV.platform = AV.platformFor(location));

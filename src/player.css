@@ -1,5 +1,5 @@
 /**
- * LearnVisual: lesson player styles.
+ * Learn Visual: lesson player styles.
  *
  * Loaded into the player's shadow root, so nothing here leaks into the host page and host
  * styles cannot leak in. Design tokens are defined as custom properties on :host.

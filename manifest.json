@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "LearnVisual",
+  "name": "Learn Visual",
   "version": "1.1.0",
   "description": "Learn by seeing, not just reading: turns long online lessons into short interactive cards, visuals, mini-labs and quizzes.",
   "permissions": [
@@ -15,7 +15,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "LearnVisual: open interactive lesson",
+    "default_title": "Learn Visual: open interactive lesson",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png",
@@ -168,5 +168,5 @@
       ]
     }
   ],
-  "short_name": "LearnVisual"
+  "short_name": "Learn Visual"
 }

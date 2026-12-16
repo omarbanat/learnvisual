@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: MDN Web Docs (guides, Learn area and reference). Verified against a public page.
+ * Learn Visual platform: MDN Web Docs (guides, Learn area and reference). Verified against a public page.
  */
 AV.registerPlatform({
   id: 'mdn',

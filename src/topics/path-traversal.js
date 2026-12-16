@@ -1,5 +1,5 @@
 /**
- * LearnVisual: topic module, path traversal.
+ * Learn Visual: topic module, path traversal.
  *
  * Contributes topic-specific visuals and practice: a request-flow diagram, an /etc/passwd field
  * explainer, a defense-pipeline simulator (inline beside each documented obstacle, and as a full

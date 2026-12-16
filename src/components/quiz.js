@@ -1,5 +1,5 @@
 /**
- * LearnVisual: multiple-choice quiz component.
+ * Learn Visual: multiple-choice quiz component.
  *
  * Renders a self-scoring quiz with immediate per-question feedback and an explanation. Holds no
  * state beyond the rendered DOM; completion is reported through the optional callback.

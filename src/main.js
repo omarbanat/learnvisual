@@ -1,5 +1,5 @@
 /**
- * LearnVisual: content-script entry point.
+ * Learn Visual: content-script entry point.
  *
  * Builds the lesson model for the current page, mounts the player, wires the toolbar toggle,
  * and rebuilds when the host page swaps lesson content in place (learning-path navigation).
@@ -13,7 +13,7 @@
   AV.logoUrl = AV.logoUrl || chrome.runtime.getURL('icons/icon48.png');
   AV.logoSmallUrl = AV.logoSmallUrl || chrome.runtime.getURL('icons/icon32.png');
 
-  const NO_LESSON = 'LearnVisual: no lesson text found on this page. Open a lesson, article or reading page (for videos, open the transcript first).';
+  const NO_LESSON = 'Learn Visual: no lesson text found on this page. Open a lesson, article or reading page (for videos, open the transcript first).';
 
   let state = 'pending'; // 'pending' | 'ready' | 'none' (no lesson on this page)
   let current = null; // { player, container, signature }, used for change detection
@@ -99,8 +99,8 @@
 
   const run = () => start().catch((err) => {
     state = 'none';
-    console.warn('[LearnVisual]', err);
-    if (AV.openOnStart) toast(`LearnVisual hit an error: ${err.message}`);
+    console.warn('[Learn Visual]', err);
+    if (AV.openOnStart) toast(`Learn Visual hit an error: ${err.message}`);
     AV.openOnStart = false;
   });
 

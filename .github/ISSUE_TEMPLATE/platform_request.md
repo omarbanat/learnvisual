@@ -1,6 +1,6 @@
 ---
 name: Platform or topic request
-about: Suggest a learning platform or topic LearnVisual should support
+about: Suggest a learning platform or topic Learn Visual should support
 labels: enhancement
 ---
 

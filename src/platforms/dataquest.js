@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Dataquest lessons and Dataquest blog tutorials.
+ * Learn Visual platform: Dataquest lessons and Dataquest blog tutorials.
  * Lessons need a session: selectors are unverified and detection falls back to prose density.
  */
 AV.registerPlatform({

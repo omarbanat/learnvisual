@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: W3Schools tutorials. Verified against a public tutorial page.
+ * Learn Visual platform: W3Schools tutorials. Verified against a public tutorial page.
  *
  * Examples are `.w3-example` boxes holding an "Example" heading, a `.w3-code` sample and a
  * "Try it Yourself" link: the heading and link are dropped and the sample becomes a code block.

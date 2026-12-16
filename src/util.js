@@ -1,5 +1,5 @@
 /**
- * LearnVisual: shared utilities and extension registries.
+ * Learn Visual: shared utilities and extension registries.
  *
  * All content scripts share a single isolated-world global, `AV`. This file must load first:
  * it provides DOM helpers, storage, and the registries that visuals and topic modules plug into.

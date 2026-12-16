@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Educative course lessons (text-based, read in the browser), Answers and blog.
+ * Learn Visual platform: Educative course lessons (text-based, read in the browser), Answers and blog.
  * Lessons need a session: selectors are unverified and detection falls back to prose density.
  */
 AV.registerPlatform({

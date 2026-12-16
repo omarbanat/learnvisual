@@ -14,5 +14,5 @@ labels: bug
 **Screenshot** (if helpful)
 
 **Environment**
-- LearnVisual version: <!-- shown in chrome://extensions -->
+- Learn Visual version: <!-- shown in chrome://extensions -->
 - Chrome version:

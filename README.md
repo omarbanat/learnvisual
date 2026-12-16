@@ -1,16 +1,16 @@
-# LearnVisual
+# Learn Visual
 
-<img src="icons/icon128.png" width="72" align="right" alt="LearnVisual logo">
+<img src="icons/icon128.png" width="72" align="right" alt="Learn Visual logo">
 
 **Learn by seeing, not just reading.**
 
-LearnVisual is a Chrome extension (Manifest V3) that turns long, text-heavy online lessons into short interactive cards. The cards add animations, diagrams, hands-on simulators, quizzes and recaps on top of the page you are already studying.
+Learn Visual is a Chrome extension (Manifest V3) that turns long, text-heavy online lessons into short interactive cards. The cards add animations, diagrams, hands-on simulators, quizzes and recaps on top of the page you are already studying.
 
 It is built to work across learning platforms. Each platform needs an adapter that finds the lesson on its pages, and each topic can add its own visuals and exercises.
 
 ## Supported platforms
 
-Each platform has an adapter in `src/platforms/`. **Verified** adapters were tested against real public lesson pages. **Best effort** adapters target pages that need an account, so their selectors could not be checked; when none match, LearnVisual looks for the densest block of lesson text on the page. Please report pages where the cards look wrong.
+Each platform has an adapter in `src/platforms/`. **Verified** adapters were tested against real public lesson pages. **Best effort** adapters target pages that need an account, so their selectors could not be checked; when none match, Learn Visual looks for the densest block of lesson text on the page. Please report pages where the cards look wrong.
 
 | Platform | Pages | Status |
 | --- | --- | --- |
@@ -41,7 +41,7 @@ Each platform has an adapter in `src/platforms/`. **Verified** adapters were tes
 
 On video platforms the cards are built from the transcript: open the transcript panel before starting the player.
 
-> LearnVisual is an independent project. It is not affiliated with or endorsed by any platform it supports.
+> Learn Visual is an independent project. It is not affiliated with or endorsed by any platform it supports.
 
 ## Features
 
@@ -67,7 +67,7 @@ On video platforms the cards are built from the transcript: open the transcript 
 1. Clone this repository.
 2. Open `chrome://extensions` and enable **Developer mode**.
 3. Click **Load unpacked** and select the repository folder.
-4. Open a lesson on a [supported platform](#supported-platforms), then click the LearnVisual toolbar icon or the launcher in the bottom-right corner.
+4. Open a lesson on a [supported platform](#supported-platforms), then click the Learn Visual toolbar icon or the launcher in the bottom-right corner.
 
 After changing the source, reload the extension in `chrome://extensions` and refresh the lesson page.
 
@@ -136,7 +136,7 @@ Add the new file to `content_scripts.js` in `manifest.json`, before `src/player.
 
 ## Privacy
 
-LearnVisual collects no personal data and sends nothing to any server. Lesson content is processed locally in the browser, and only reading progress and preferences are stored, in `chrome.storage.local`. See [PRIVACY.md](PRIVACY.md).
+Learn Visual collects no personal data and sends nothing to any server. Lesson content is processed locally in the browser, and only reading progress and preferences are stored, in `chrome.storage.local`. See [PRIVACY.md](PRIVACY.md).
 
 ## Contributing
 

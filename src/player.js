@@ -1,5 +1,5 @@
 /**
- * LearnVisual: lesson player.
+ * Learn Visual: lesson player.
  *
  * Full-screen overlay, isolated in a shadow root, that presents a lesson one card at a time with
  * section progress, keyboard navigation, skim mode and persisted progress. Cards are built lazily
@@ -108,7 +108,7 @@
           h('div', { class: 'av-top-row' },
             h('div', { class: 'av-brand' },
               h('img', { class: 'av-logo', src: AV.logoSmallUrl || AV.logoUrl, alt: '' }),
-              h('span', { class: 'av-brand-name' }, 'LearnVisual'),
+              h('span', { class: 'av-brand-name' }, 'Learn Visual'),
               h('span', { class: 'av-brand-sep' }, '/'),
               h('span', { class: 'av-brand-title' }, this.lesson.title)),
             h('div', { class: 'av-top-actions' },
@@ -284,7 +284,7 @@
         }, 'copy');
         const out = [h('div', { class: 'av-code' }, h('pre', {}, raw), copyBtn)];
         for (const v of AV.visualsFor(text, ctx)) {
-          try { out.push(v.render(text, ctx)); } catch (err) { console.warn('[LearnVisual] visual failed', v.id, err); }
+          try { out.push(v.render(text, ctx)); } catch (err) { console.warn('[Learn Visual] visual failed', v.id, err); }
         }
         return out;
       }

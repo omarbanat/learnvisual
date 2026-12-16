@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: the picoCTF CTF Primer (a single long Asciidoctor page).
+ * Learn Visual platform: the picoCTF CTF Primer (a single long Asciidoctor page).
  * Verified against the public page.
  */
 AV.registerPlatform({

@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: edX course units.
+ * Learn Visual platform: edX course units.
  *
  * edX renders each unit inside an iframe served from courses.edx.org/xblock/…, so the content
  * script runs in that frame (see `all_frames` in the manifest) and the player opens over the

@@ -1,5 +1,5 @@
 /**
- * LearnVisual platform: Khan Academy articles.
+ * Learn Visual platform: Khan Academy articles.
  * Pages are rendered by the app: selectors are unverified and detection falls back to prose density.
  */
 AV.registerPlatform({
