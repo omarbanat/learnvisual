@@ -31,4 +31,4 @@ Changes to this policy will be published in this file in the project repository.
 
 ## Contact
 
-Open an issue at https://github.com/omarbanat/learnvisual/issues.
+Open an issue at https://github.com/omarbanat/learn-visual/issues.
