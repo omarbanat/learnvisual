@@ -91,6 +91,7 @@
         "src/visuals/json-tree.js",
         "src/visuals/html-preview.js",
         "src/components/quiz.js",
+        "src/components/flashcards.js",
         "src/topics/path-traversal.js",
         "src/player.js",
         "src/main.js"
@@ -137,6 +138,7 @@
         "src/visuals/json-tree.js",
         "src/visuals/html-preview.js",
         "src/components/quiz.js",
+        "src/components/flashcards.js",
         "src/topics/path-traversal.js",
         "src/player.js",
         "src/main.js"

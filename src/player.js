@@ -49,6 +49,8 @@
       this.topic = topic;
       this.cards = [...lesson.cards];
       if (topic?.extraCards) this.cards.push(...topic.extraCards(this));
+      const terms = AV.keyTermsCard?.(lesson);
+      if (terms) this.cards.push(terms);
       this.cards.push({ kind: 'recap', sectionTitle: 'Recap' });
 
       this.segs = [];

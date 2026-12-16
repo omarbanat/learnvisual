@@ -56,6 +56,7 @@ On video platforms the cards are built from the transcript: open the transcript 
 - **Regex explainer and tester:** a regular expression (JavaScript, `new RegExp`, or Python's `re`) is broken into explained pieces, with a live tester that highlights matches and capture groups. Patterns prone to catastrophic backtracking are explained rather than run.
 - **JSON explorer:** a collapsible tree. Click any value to get the code path that reaches it, such as `data.users[0].name`.
 - **HTML playground:** HTML samples get an editable copy beside a live preview. The preview is sandboxed: no scripts, no network requests.
+- **Key-terms flashcards:** the terms a lesson puts in bold become a fill-in-the-blank deck at the end of the lesson.
 - **Inline entry points:** a "See this interactively" button under each code sample on the normal page.
 - **Recap and resume:** a summary card at the end, and reading progress saved per lesson.
 
@@ -92,6 +93,7 @@ Content scripts load in the order listed in `manifest.json` and share a single i
 | `src/visuals/sql-anatomy.js`, `http-message.js`, `regex-tester.js`, `json-tree.js`, `html-preview.js` | Code-sample visuals for SQL, raw HTTP, regular expressions, JSON and HTML. Work on any platform. |
 | `src/visuals/traversal.js` | Simulated filesystem, path normalisation and the animated folder tree. |
 | `src/components/quiz.js` | Reusable multiple-choice quiz. |
+| `src/components/flashcards.js` | Key-terms flashcard deck, built from the lesson's bold terms. |
 | `src/topics/path-traversal.js` | Path traversal topic pack: flow diagram, passwd explainer, defense simulator and quiz. |
 | `src/player.js`, `src/player.css` | Full-screen card player, isolated in a shadow root. |
 | `src/main.js` | Entry point. Builds and mounts the player, and rebuilds when the page swaps content. |

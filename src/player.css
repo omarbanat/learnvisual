@@ -546,6 +546,29 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-html-frame { display: block; width: 100%; height: 100%; min-height: 180px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
 .av-html-note { margin-top: 8px; font-size: 12.5px; }
 
+/* ---------- Key-terms flashcards ---------- */
+.av-fc-top { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.av-fc-count { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; }
+.av-fc-progress { flex: 1; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.av-fc-progress span { display: block; height: 100%; width: 0; background: var(--ok); transition: width .4s ease; }
+.av-fc-card {
+  display: grid; place-items: center; min-height: 220px; padding: 28px; border-radius: 18px; text-align: center; cursor: pointer;
+  background: linear-gradient(160deg, var(--panel-2), var(--panel)); border: 1px solid var(--line);
+  box-shadow: 0 12px 30px rgba(0,0,0,.3); transition: border-color .2s;
+}
+.av-fc-card:hover, .av-fc-card:focus-visible { border-color: var(--accent); outline: none; }
+.av-fc-card.flipped { border-color: rgba(52,211,153,.5); animation: av-flip .35s ease; }
+.av-fc-card.done { cursor: default; }
+@keyframes av-flip { from { transform: perspective(800px) rotateY(-80deg); opacity: .4; } }
+.av-fc-face { max-width: 560px; }
+.av-fc-kicker { font-size: 11.5px; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+.av-fc-clue { font-size: 17px; line-height: 1.6; }
+.av-fc-term { font-size: 28px; font-weight: 800; color: var(--ok); margin-bottom: 10px; }
+.av-fc-card.flipped .av-fc-clue { font-size: 15px; color: var(--muted); }
+.av-fc-tap { margin-top: 14px; font-size: 12.5px; color: var(--muted); }
+.av-fc-big { font-size: 44px; }
+.av-fc-btns { justify-content: center; }
+
 /* ---------- Recap ---------- */
 .av-recap { display: grid; gap: 10px; }
 .av-recap-row {
