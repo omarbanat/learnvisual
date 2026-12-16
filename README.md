@@ -51,6 +51,11 @@ On video platforms the cards are built from the transcript: open the transcript 
 - **URL anatomy:** a colour-coded breakdown of every URL in a code sample, with likely attack payloads highlighted.
 - **Charts and sortable tables:** every table can be sorted by clicking a column header. A table with numbers also gets a bar chart, where you pick the column to plot and the sort order.
 - **Step-by-step walkthroughs:** numbered instructions become a timeline you can step through and tick off.
+- **SQL anatomy:** queries are split into colour-coded clauses that explain themselves when clicked. An animation shows the order the database actually runs them in. Always-true conditions, `UNION`, comments and unclosed quotes are flagged as injection signs.
+- **HTTP anatomy:** raw requests and responses are laid out line by line, with an explanation of each header, including the security pitfalls of headers such as `Host`, `X-Forwarded-For` and `Transfer-Encoding`.
+- **Regex explainer and tester:** a regular expression (JavaScript, `new RegExp`, or Python's `re`) is broken into explained pieces, with a live tester that highlights matches and capture groups. Patterns prone to catastrophic backtracking are explained rather than run.
+- **JSON explorer:** a collapsible tree. Click any value to get the code path that reaches it, such as `data.users[0].name`.
+- **HTML playground:** HTML samples get an editable copy beside a live preview. The preview is sandboxed: no scripts, no network requests.
 - **Inline entry points:** a "See this interactively" button under each code sample on the normal page.
 - **Recap and resume:** a summary card at the end, and reading progress saved per lesson.
 
@@ -84,6 +89,7 @@ Content scripts load in the order listed in `manifest.json` and share a single i
 | `src/platforms/*.js` | One adapter per platform: where the site keeps its lessons, titles, code samples and callouts. |
 | `src/visuals/url-anatomy.js` | URL anatomy visual. Works on any platform. |
 | `src/visuals/table-chart.js`, `steps.js` | Block enhancers: sortable tables with a bar-chart view, and step-through numbered lists. |
+| `src/visuals/sql-anatomy.js`, `http-message.js`, `regex-tester.js`, `json-tree.js`, `html-preview.js` | Code-sample visuals for SQL, raw HTTP, regular expressions, JSON and HTML. Work on any platform. |
 | `src/visuals/traversal.js` | Simulated filesystem, path normalisation and the animated folder tree. |
 | `src/components/quiz.js` | Reusable multiple-choice quiz. |
 | `src/topics/path-traversal.js` | Path traversal topic pack: flow diagram, passwd explainer, defense simulator and quiz. |
