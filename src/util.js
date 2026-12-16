@@ -97,6 +97,20 @@
     try { return v.test(codeText, ctx); } catch (_) { return false; }
   });
 
+  // ---- Block enhancer registry -----------------------------------------
+  // An enhancer turns a non-code block (a table, an ordered list) into an interactive version.
+  // Contract: { id, priority, test(el) => boolean, render(clone, el) => Element }
+  // `el` is the source node; `clone` is the player's prepared copy, which the result replaces.
+  // Only the highest-priority matching enhancer runs.
+  AV.enhancers = [];
+  AV.registerEnhancer = (e) => {
+    AV.enhancers.push({ priority: 0, ...e });
+    AV.enhancers.sort((a, b) => b.priority - a.priority);
+  };
+  AV.enhancerFor = (el) => AV.enhancers.find((e) => {
+    try { return e.test(el); } catch (_) { return false; }
+  }) || null;
+
   // ---- Topic registry --------------------------------------------------
   // A topic module contributes subject-specific behaviour on matching pages.
   // Contract: { id, match(location) => boolean, breakBefore?(el) => boolean,

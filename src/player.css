@@ -386,6 +386,70 @@ code, pre, .av-mono { font-family: var(--mono); }
 .av-quiz-why.ok strong { color: var(--ok); }
 .av-quiz-why.bad strong { color: var(--bad); }
 
+/* ---------- Shared bits for the generic visuals ---------- */
+[hidden] { display: none !important; }
+.av-ok { color: var(--ok); }
+.av-visual-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.av-visual-head .av-visual-title, .av-visual-head .av-segs, .av-visual-head .av-row-btns { margin: 0; }
+.av-row-btns.tight { margin-top: 0; gap: 4px; }
+
+/* ---------- Tables (all lesson tables) ---------- */
+.av-table-wrap { overflow-x: auto; margin: 6px 0 16px; border-radius: 12px; border: 1px solid var(--line); }
+.av-tablechart .av-table-wrap { margin-bottom: 0; }
+.av-body table { width: 100%; border-collapse: collapse; font-size: 14.5px; line-height: 1.45; }
+.av-body th, .av-body td { padding: 8px 12px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; }
+.av-body th { background: var(--panel-2); color: #fff; font-weight: 700; white-space: nowrap; }
+.av-body tr:last-child td { border-bottom: 0; }
+.av-body tbody tr:hover td { background: rgba(245,165,36,.06); }
+.av-body td code, .av-body th code { font-size: .9em; color: #d4c6ff; }
+.av-sortable { cursor: pointer; user-select: none; }
+.av-sortable:hover { color: var(--accent); }
+.av-sortable::after { content: " ↕"; color: var(--muted); font-weight: 400; }
+.av-sortable[data-sort="asc"]::after { content: " ▲"; color: var(--accent); }
+.av-sortable[data-sort="desc"]::after { content: " ▼"; color: var(--accent); }
+.av-table-hint { font-size: 12.5px; color: var(--muted); margin-bottom: 4px; }
+
+/* ---------- Visual: bar chart ---------- */
+.av-chart .av-segs { margin-bottom: 12px; }
+.av-bars { display: grid; gap: 6px; }
+.av-bar-row { display: grid; grid-template-columns: minmax(90px, 32%) 1fr auto; gap: 10px; align-items: center; font-size: 13.5px; }
+.av-bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.av-bar-track { height: 18px; border-radius: 5px; background: rgba(255,255,255,.04); overflow: hidden; }
+.av-bar-fill { display: block; height: 100%; width: 0; border-radius: 5px; background: var(--info); transition: width .6s cubic-bezier(.2,.8,.2,1); }
+.av-bar-fill.top { background: var(--accent); }
+.av-bar-fill.neg { background: var(--bad); }
+.av-bar-row:hover .av-bar-fill { filter: brightness(1.2); }
+.av-bar-val { font-family: var(--mono); font-size: 12.5px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.av-bars-note { margin-top: 12px; font-size: 13.5px; color: var(--muted); }
+.av-bars-note strong { color: var(--text); }
+
+/* ---------- Step-by-step lists ---------- */
+.av-steps-box { margin: 6px 0 18px; }
+.av-body ol.av-steps { counter-reset: none; margin-bottom: 8px; }
+.av-body li.av-step {
+  display: grid; grid-template-columns: 30px 1fr auto; gap: 12px; align-items: start;
+  padding: 12px 14px; cursor: pointer; transition: opacity .25s, border-color .25s, transform .25s;
+}
+.av-body li.av-step::before { content: none; }
+.av-step-num {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(245,165,36,.15); color: var(--accent); font-weight: 800; font-size: 13.5px;
+}
+.av-step-body > :last-child { margin-bottom: 0; }
+.av-step-check {
+  width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--line); background: transparent;
+  color: transparent; font-size: 13px; font-weight: 800; padding: 0;
+}
+.av-step-check:hover { border-color: var(--ok); color: var(--ok); }
+.av-step.done .av-step-check { background: var(--ok); border-color: var(--ok); color: #00210f; }
+.av-step.done .av-step-num { background: rgba(52,211,153,.15); color: var(--ok); }
+.walking .av-step { opacity: .4; }
+.walking .av-step.past { opacity: .65; }
+.walking .av-step.now { opacity: 1; border-color: var(--accent); transform: translateX(4px); box-shadow: 0 0 0 3px rgba(245,165,36,.15); }
+.av-steps-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.av-steps-count { font-size: 13px; color: var(--muted); font-weight: 600; }
+.av-steps-btns { display: flex; gap: 6px; }
+
 /* ---------- Recap ---------- */
 .av-recap { display: grid; gap: 10px; }
 .av-recap-row {

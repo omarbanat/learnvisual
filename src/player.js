@@ -320,6 +320,10 @@
       if (clone.matches(AV.platform?.callout || '.highlightedarea')) clone.classList.add('av-callout');
       if (clone.tagName === 'IMG') clone.classList.add('av-img');
       if (clone.tagName === 'P') skimify(clone);
+      const enhancer = AV.enhancerFor(node);
+      if (enhancer) {
+        try { return [enhancer.render(clone, node)]; } catch (err) { console.warn('[Learn Visual] enhancer failed', enhancer.id, err); }
+      }
       return [clone];
     }
 

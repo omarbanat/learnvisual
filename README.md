@@ -49,6 +49,8 @@ On video platforms the cards are built from the transcript: open the transcript 
 - **Card player:** splits the lesson into one-idea cards with a section progress bar. Navigate with `←` `→`; `Esc` closes the player.
 - **Skim mode** (`S`): collapses long paragraphs to their key sentence, expandable on demand.
 - **URL anatomy:** a colour-coded breakdown of every URL in a code sample, with likely attack payloads highlighted.
+- **Charts and sortable tables:** every table can be sorted by clicking a column header. A table with numbers also gets a bar chart, where you pick the column to plot and the sort order.
+- **Step-by-step walkthroughs:** numbered instructions become a timeline you can step through and tick off.
 - **Inline entry points:** a "See this interactively" button under each code sample on the normal page.
 - **Recap and resume:** a summary card at the end, and reading progress saved per lesson.
 
@@ -77,10 +79,11 @@ Content scripts load in the order listed in `manifest.json` and share a single i
 
 | Module | Responsibility |
 | --- | --- |
-| `src/util.js` | DOM factory, storage wrapper, and the visual and topic registries. Must load first. |
+| `src/util.js` | DOM factory, storage wrapper, and the visual, enhancer and topic registries. Must load first. |
 | `src/lesson.js` | Finds the lesson on the page (`AV.findArticle`) using the platform adapter, a video transcript or the densest block of prose, and builds the section and card model (`AV.buildLesson`). |
 | `src/platforms/*.js` | One adapter per platform: where the site keeps its lessons, titles, code samples and callouts. |
 | `src/visuals/url-anatomy.js` | URL anatomy visual. Works on any platform. |
+| `src/visuals/table-chart.js`, `steps.js` | Block enhancers: sortable tables with a bar-chart view, and step-through numbered lists. |
 | `src/visuals/traversal.js` | Simulated filesystem, path normalisation and the animated folder tree. |
 | `src/components/quiz.js` | Reusable multiple-choice quiz. |
 | `src/topics/path-traversal.js` | Path traversal topic pack: flow diagram, passwd explainer, defense simulator and quiz. |
@@ -130,6 +133,12 @@ To make a new kind of code sample interactive, register a visual:
 
 ```js
 AV.registerVisual({ id, priority, test: (codeText, ctx) => boolean, render: (codeText, ctx) => Element });
+```
+
+To make other blocks interactive (tables, lists), register an enhancer. The highest-priority match replaces the block in the card:
+
+```js
+AV.registerEnhancer({ id, priority, test: (el) => boolean, render: (clone, el) => Element });
 ```
 
 Add the new file to `content_scripts.js` in `manifest.json`, before `src/player.js`.
